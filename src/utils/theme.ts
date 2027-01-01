@@ -1,4 +1,3 @@
-
 import { Platform, type ViewStyle } from 'react-native';
 
 export const colors = {
@@ -11,7 +10,7 @@ export const colors = {
   surface: '#1C1C1C',
   border: '#333333',
   text: '#F5F5F5',
-  textMuted: '#ffffff',
+  textMuted: '#AAAAAA',
   textOnNavy: '#FFFFFF',
   textOnNavyMuted: '#D0D0D0',
   success: '#22C55E',
