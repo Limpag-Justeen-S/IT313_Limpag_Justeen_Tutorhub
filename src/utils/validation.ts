@@ -89,7 +89,17 @@ export function validateOptionalText(value: string, label: string): string | und
 
   return value.trim().length < 2 ? `${label} is too short.` : undefined;
 }
+export function validateYearLevel(value: string): string | undefined {
+  const trimmed = value.trim();
 
+  if (trimmed.length === 0) {
+    return undefined;
+  }
+
+  return /^[1-4]$/.test(trimmed)
+    ? undefined
+    : 'Enter a valid year level (1 to 4).';
+}
 /** True when the object has no defined values, i.e. the form has no errors. */
 export function hasNoErrors<T extends Record<string, string | undefined>>(errors: T): boolean {
   return Object.values(errors).every((value) => value === undefined);

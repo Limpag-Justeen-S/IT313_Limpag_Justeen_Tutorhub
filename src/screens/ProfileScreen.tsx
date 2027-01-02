@@ -33,6 +33,7 @@ import {
   validateFullName,
   validateOptionalText,
   validateStudentId,
+  validateYearLevel,
 } from '@/utils/validation';
 
 type EditErrors = {
@@ -174,7 +175,7 @@ export function ProfileScreen() {
       fullName: validateFullName(draft.fullName),
       studentId: validateStudentId(draft.studentId),
       program: validateOptionalText(draft.program, 'Program'),
-      yearLevel: validateOptionalText(draft.yearLevel, 'Year level'),
+      yearLevel: validateYearLevel(draft.yearLevel),
       bio: validateOptionalText(draft.bio, 'Bio'),
     };
 
@@ -513,10 +514,11 @@ function InfoRow({
   );
 }
 
-const styles = StyleSheet.create({
+
+const styles  = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.navy,
+    backgroundColor: colors.background,
   },
   content: {
     padding: spacing.lg,
@@ -525,7 +527,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    backgroundColor: colors.navy,
+    backgroundColor: colors.navyDeep,
     borderBottomLeftRadius: radius.xl,
     borderBottomRightRadius: radius.xl,
     marginHorizontal: -spacing.lg,
@@ -534,18 +536,21 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.lg,
+    borderBottomWidth: 2,
+    borderBottomColor: colors.primary,
   },
   name: {
     marginTop: spacing.md,
     fontSize: typography.heading + 2,
     fontWeight: '800',
-    color: colors.textOnNavy,
+    color: '#FFFFFF',
     textAlign: 'center',
   },
   meta: {
     marginTop: spacing.xs,
     fontSize: typography.small,
-    color: colors.textOnNavyMuted,
+    color: colors.primary,
+    fontWeight: '700',
   },
   campus: {
     marginTop: 2,
@@ -561,7 +566,7 @@ const styles = StyleSheet.create({
   uploadingText: {
     fontSize: typography.tiny,
     fontWeight: '700',
-    color: colors.textOnNavy,
+    color: '#FFFFFF',
   },
   photoRow: {
     flexDirection: 'row',
@@ -574,7 +579,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    backgroundColor: colors.navySoft,
+    backgroundColor: colors.primary,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
@@ -584,7 +589,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     borderWidth: 1,
-    borderColor: colors.navySoft,
+    borderColor: colors.primary,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
@@ -592,12 +597,12 @@ const styles = StyleSheet.create({
   photoLabel: {
     fontSize: typography.tiny,
     fontWeight: '700',
-    color: colors.textOnNavy,
+    color: '#FFFFFF',
   },
   photoOutlineLabel: {
     fontSize: typography.tiny,
     fontWeight: '700',
-    color: colors.textOnNavyMuted,
+    color: '#FFFFFF',
   },
   pressed: {
     opacity: 0.8,
@@ -619,11 +624,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.lg,
     marginBottom: spacing.lg,
+    ...cardShadow,
   },
   cardTitle: {
     fontSize: typography.body,
     fontWeight: '800',
-    color: colors.text,
+    color: colors.primary,
     marginBottom: spacing.md,
   },
   row: {
@@ -651,7 +657,7 @@ const styles = StyleSheet.create({
   body: {
     fontSize: typography.small,
     lineHeight: 21,
-    color: colors.textMuted,
+    color: colors.text,
   },
   smallNote: {
     marginTop: spacing.md,

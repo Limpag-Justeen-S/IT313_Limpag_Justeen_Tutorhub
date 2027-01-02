@@ -1,5 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { ProfileRow, ProfileUpdate } from '@/types/database';
+import * as FileSystem from 'expo-file-system/legacy';
+import { decode } from 'base64-arraybuffer';
 
 /** Profile data as the screens use it. */
 export type UserProfile = {
@@ -147,31 +149,40 @@ function contentTypeFor(extension: string): string {
  * Uploads the chosen photo to the `avatars` bucket (one file per student, so it
  * is replaced on change) and stores the public URL in the profile row.
  */
-export async function uploadAvatar(userId: string, uri: string): Promise<UserProfile> {
-  const extension = extensionFor(uri);
-  const path = `${userId}/avatar.${extension}`;
+export async function uploadAvatar(
+  userId: string,
+  uri: string,
+): Promise<UserProfile> {
+  const path = `${userId}/avatar.jpg`;
 
-  let bytes: ArrayBuffer;
+  let base64: string;
 
   try {
-    const response = await fetch(uri);
-    bytes = await response.arrayBuffer();
+    base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
   } catch {
     throw new Error('Could not read the photo. Choose the image again.');
   }
 
-  const uploaded = await supabase.storage.from(AVATAR_BUCKET).upload(path, bytes, {
-    contentType: contentTypeFor(extension),
-    upsert: true,
-    cacheControl: '3600',
-  });
+  const bytes = decode(base64);
+
+  const uploaded = await supabase.storage
+    .from(AVATAR_BUCKET)
+    .upload(path, bytes, {
+      contentType: 'image/jpeg',
+      upsert: true,
+      cacheControl: '3600',
+    });
 
   if (uploaded.error !== null) {
     throw new Error(`Photo upload failed. ${uploaded.error.message}`);
   }
 
-  const { data: publicUrlData } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
-  // The cache buster makes React Native show the new picture at once.
+  const { data: publicUrlData } = supabase.storage
+    .from(AVATAR_BUCKET)
+    .getPublicUrl(path);
+
   const avatarUrl = `${publicUrlData.publicUrl}?updated=${Date.now()}`;
 
   const { data, error } = await supabase

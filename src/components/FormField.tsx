@@ -70,7 +70,11 @@ export function FormField({
           secureTextEntry={secureTextEntry}
           returnKeyType={returnKeyType}
           onSubmitEditing={onSubmitEditing}
-          style={[styles.input, multiline && styles.inputMultiline]}
+          style={[
+  styles.input,
+  multiline && styles.inputMultiline,
+  !editable && styles.readOnlyText,
+]}
           accessibilityLabel={label}
         />
         {rightAccessory !== null && rightAccessory !== undefined ? (
@@ -116,11 +120,14 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   inputError: {
-    borderColor: colors.danger,
-    backgroundColor: '#FEF2F2',
+  borderColor: colors.danger,
+  backgroundColor: colors.field,
   },
   readOnly: {
     backgroundColor: '#EEF2F7',
+  },
+  readOnlyText: {
+  color: '#333333',
   },
   accessory: {
     paddingRight: spacing.md,
