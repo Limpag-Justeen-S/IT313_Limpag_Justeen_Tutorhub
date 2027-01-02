@@ -1,3 +1,4 @@
+
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -7,13 +8,14 @@ import { cardShadow, colors, radius, spacing, typography } from '@/utils/theme';
 type SessionCardProps = {
   session: TutoringSession;
   onPress: () => void;
+  hasConflict?: boolean;
 };
 
-/**
- * Reusable session card. Memoised because the list re-renders on every search
- * keystroke while most cards stay the same.
- */
-function SessionCardComponent({ session, onPress }: SessionCardProps) {
+function SessionCardComponent({
+  session,
+  onPress,
+  hasConflict = false,
+}: SessionCardProps) {
   const initial = session.subject.charAt(0).toUpperCase();
 
   return (
@@ -21,7 +23,11 @@ function SessionCardComponent({ session, onPress }: SessionCardProps) {
       accessibilityRole="button"
       accessibilityLabel={`${session.subject}, tutor ${session.tutor}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, cardShadow, pressed && styles.cardPressed]}
+      style={({ pressed }) => [
+        styles.card,
+        cardShadow,
+        pressed && styles.cardPressed,
+      ]}
     >
       <View style={styles.header}>
         <View style={[styles.avatar, { backgroundColor: session.color }]}>
@@ -42,6 +48,12 @@ function SessionCardComponent({ session, onPress }: SessionCardProps) {
             <Text style={styles.badgeText}>Booked</Text>
           </View>
         ) : null}
+
+        {!session.booked && hasConflict ? (
+          <View style={styles.conflictBadge}>
+            <Text style={styles.conflictBadgeText}>Time Conflict</Text>
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.categoryRow}>
@@ -50,6 +62,7 @@ function SessionCardComponent({ session, onPress }: SessionCardProps) {
       </View>
 
       <Text style={styles.schedule}>{session.schedule}</Text>
+
       <Text style={styles.description} numberOfLines={2}>
         {session.description}
       </Text>
@@ -122,6 +135,18 @@ const styles = StyleSheet.create({
     color: colors.success,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
+  },
+  conflictBadge: {
+    backgroundColor: '#451A1A',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 4,
+    marginLeft: spacing.xs,
+  },
+  conflictBadgeText: {
+    fontSize: typography.tiny,
+    fontWeight: '800',
+    color: colors.danger,
   },
   categoryRow: {
     flexDirection: 'row',
