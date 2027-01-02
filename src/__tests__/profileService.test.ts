@@ -171,13 +171,31 @@ describe('uploadAvatar', () => {
     );
 
     const updateChain = supabase.from.mock.results[0]!.value as MockedBuilder;
-  
 
     expect(updateChain.update).toHaveBeenCalledWith(
       expect.objectContaining({
         avatar_url: expect.stringContaining('/avatar.jpg?updated='),
       }),
     );
+  });
+
+  it('reports an error when the photo upload fails', async () => {
+    const bucket: MockedBucket = {
+      upload: jest.fn(async () => ({
+        data: null,
+        error: { message: 'Storage unavailable' },
+      })),
+      remove: jest.fn(),
+      getPublicUrl: jest.fn(),
+    };
+
+    supabase.storage.from.mockReturnValueOnce(bucket);
+
+    await expect(
+      uploadAvatar('user-1', 'file://photo.jpg'),
+    ).rejects.toThrow('Photo upload failed. Storage unavailable');
+
+    expect(bucket.upload).toHaveBeenCalled();
   });
 });
 
